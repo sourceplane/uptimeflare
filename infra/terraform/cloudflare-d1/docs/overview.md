@@ -17,4 +17,4 @@ Terraform-managed infrastructure, planned and applied per environment by its CI 
 ## Depended on by
 
 - **db-migrate** — Applies the monitor state's schema (packages/db's migrations) to the stage and prod Cloudflare D1 databases
-- **web** — UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its Cron Trigger, per environment)
+- **web** — UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its every-minute alarm, per environment)

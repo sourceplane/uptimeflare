@@ -17,4 +17,4 @@ Applies this repository's ordered database migrations per environment: plan on p
 
 ## Depended on by
 
-- **web** — UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its Cron Trigger, per environment)
+- **web** — UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its every-minute alarm, per environment)

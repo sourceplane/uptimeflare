@@ -151,8 +151,11 @@ for cfg in ("wrangler.jsonc", "wrangler.template.jsonc"):
         bad(f"apps/web/{cfg} does not name the Worker {repo}-web")
     # ONE Worker: the page's fetch and the checker's scheduled, through the
     # custom entry, on one every-minute trigger.
-    if '"main": "worker.ts"' not in text or not re.search(r'"crons":\s*\["\* \* \* \* \*"\]', text):
-        bad(f"apps/web/{cfg} does not enter through worker.ts with one every-minute Cron Trigger")
+    # The checker runs on TickerDO's alarm (orun-cloud saas-baselines-free-plan
+    # FP3): no Cron Trigger, the clock bound as TICKER.
+    if ('"main": "worker.ts"' not in text or not re.search(r'"crons":\s*\[\s*\]', text)
+            or not re.search(r'"name":\s*"TICKER",\s*"class_name":\s*"TickerDO"', text)):
+        bad(f"apps/web/{cfg} does not enter through worker.ts with no Cron Trigger and TickerDO bound as TICKER")
 if json.loads((tree / "package.json").read_text())["name"] != repo:
     bad("package.json is not named for the product")
 

@@ -62,17 +62,21 @@ describe("the schema the checker and the page share", () => {
 });
 
 describe("one Worker: the page and the checker", () => {
-  it("enters through worker.ts, which adds the checker's scheduled handler to OpenNext's fetch", () => {
+  it("enters through worker.ts, which runs the checker on TickerDO's alarm beside OpenNext's fetch", () => {
     const tpl = jsonc(read("wrangler.template.jsonc"));
     expect(tpl.main).toBe("worker.ts");
     const entry = read("worker.ts");
-    expect(entry).toMatch(/fetch: handler\.fetch/);
+    expect(entry).toMatch(/return handler\.fetch\(request, env, ctx\)/);
+    expect(entry).toMatch(/export class TickerDO/);
+    expect(entry).toMatch(/monitor\.scheduled\(controller, this\.env, ctx\)/);
     expect(entry).toMatch(/scheduled: monitor\.scheduled/);
   });
 
-  it("registers ONE Cron Trigger, every minute, and binds the state as DB", () => {
+  it("registers NO Cron Trigger, binds the clock as TICKER and the state as DB", () => {
     const tpl = jsonc(read("wrangler.template.jsonc"));
-    expect(tpl.triggers).toEqual({ crons: ["* * * * *"] });
+    expect(tpl.triggers).toEqual({ crons: [] });
+    expect(tpl.durable_objects).toEqual({ bindings: [{ name: "TICKER", class_name: "TickerDO" }] });
+    expect(tpl.migrations).toEqual([{ tag: "ticker-v1", new_sqlite_classes: ["TickerDO"] }]);
     expect((tpl.d1_databases as { binding: string }[]).map((d) => d.binding)).toEqual(["DB"]);
   });
 

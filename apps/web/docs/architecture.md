@@ -11,17 +11,14 @@ Built by the turbo pipeline from `apps/web` and deployed with wrangler.
 
 ## Bindings
 
-| Binding  | Kind          | Source                                |
-| -------- | ------------- | ------------------------------------- |
-| `DB`     | D1 database   | `d1_database_id` from `cloudflare-d1` |
-| `ASSETS` | Static assets | `.open-next/assets`                   |
+| Binding  | Kind           | Source                                |
+| -------- | -------------- | ------------------------------------- |
+| `DB`     | D1 database    | `d1_database_id` from `cloudflare-d1` |
+| `TICKER` | Durable Object | class `TickerDO`                      |
+| `ASSETS` | Static assets  | `.open-next/assets`                   |
 
 Identifiers marked _from_ a component are filled in at deploy time from
 that component's published outputs for the environment being deployed.
-
-## Scheduled triggers
-
-- `* * * * *`
 
 ## Wiring
 

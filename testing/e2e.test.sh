@@ -236,8 +236,9 @@ grep -q "\"$d1_id\"" "$work/apps/web/wrangler.jsonc" \
 # wrangler's dry run names a D1 binding's database by name, not id.
 grep -Eq "env\.DB \(stg-$repo-stage\) +D1 Database" "$scratch/deploy-dry-run.log" \
   || { echo "FAIL: the dry run does not bind DB to the stage database" >&2; tail -20 "$scratch/deploy-dry-run.log" >&2; exit 1; }
-grep -Eq '"main": "worker.ts"' "$work/apps/web/wrangler.jsonc" && grep -Eq '"crons": \["\* \* \* \* \*"\]' "$work/apps/web/wrangler.jsonc" \
-  || { echo "FAIL: the built config lost the custom entry or its Cron Trigger" >&2; exit 1; }
+grep -Eq '"main": "worker.ts"' "$work/apps/web/wrangler.jsonc" && grep -Eq '"crons": \[\]' "$work/apps/web/wrangler.jsonc" \
+  && grep -Eq '"class_name": "TickerDO"' "$work/apps/web/wrangler.jsonc" \
+  || { echo "FAIL: the built config lost the custom entry, or its clock (TickerDO, no Cron Trigger)" >&2; exit 1; }
 echo "   the built config binds DB to the stage document's database ($d1_id), enters through worker.ts with"
 echo "   one every-minute trigger; the dry run accepts it; the password reached no built file"
 
@@ -302,7 +303,8 @@ unset CLOUDFLARE_API_BASE_URL
 
 # ── 3. serve it, fire its trigger, and smoke it as the deploy does ────────
 # The page and the checker are one Worker: `--test-scheduled` adds
-# /__scheduled, which runs its `scheduled` handler as the Cron Trigger would.
+# /__scheduled, which runs its `scheduled` handler — the same checker
+# TickerDO's alarm runs every minute when deployed.
 serve() { # PORT LOG — wrangler dev over the built Worker, its own process group
   (cd "$work/apps/web" && exec setsid pnpm exec wrangler dev --config wrangler.jsonc --ip 127.0.0.1 --port "$1" \
      --name "$repo-web-stage" --test-scheduled --show-interactive-dev-session=false) > "$2" 2>&1 < /dev/null &

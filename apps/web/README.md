@@ -3,8 +3,9 @@
 [UptimeFlare](https://github.com/lyc8503/UptimeFlare) (lyc8503, Apache-2.0)
 on Cloudflare Workers + Static Assets through `@opennextjs/cloudflare`. The
 pages (`pages/`, `components/`, `locales/`) are upstream's, on the Next.js
-pages router; `worker.ts` adds the `scheduled` handler that runs upstream's
-checker (`monitor/`, upstream's `worker/src`) on the Worker's Cron Trigger.
+pages router; `worker.ts` runs upstream's checker (`monitor/`, upstream's
+`worker/src`) every minute on `TickerDO`'s alarm (`monitor/ticker.ts`), not a
+Cron Trigger.
 
 | What | Where |
 |---|---|
@@ -14,7 +15,7 @@ checker (`monitor/`, upstream's `worker/src`) on the Worker's Cron Trigger.
 | The Worker's entry: OpenNext's `fetch` + the checker's `scheduled` | `worker.ts` |
 | The password gate (the optional `STATUS_PAGE_PASSWORD` secret) | `proxy.ts` |
 | The JSON API and the badge | `pages/api/data.ts`, `pages/api/badge.ts` |
-| Bindings, the Cron Trigger | `wrangler.template.jsonc` (+ `wiring.fixture.json` → the committed `wrangler.jsonc`) |
+| Bindings, the clock (`TICKER`) | `wrangler.template.jsonc` (+ `wiring.fixture.json` → the committed `wrangler.jsonc`) |
 
 ```bash
 pnpm run wire:fixture                 # render wrangler.jsonc from the fixture (committed)

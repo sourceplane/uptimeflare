@@ -5,4 +5,6 @@
 interface CloudflareEnv {
   DB: D1Database
   ASSETS: Fetcher
+  /** The checker's clock: TickerDO (worker.ts, monitor/ticker.ts). */
+  TICKER: DurableObjectNamespace
 }

@@ -22,7 +22,7 @@ metadata:
     HTTP, HTTPS and TCP checks every minute, 90-day uptime bars, latency
     charts, incident history, maintenances, webhook notifications and a JSON
     API — the status page built by OpenNext into one Cloudflare Worker with
-    Static Assets, the checks on that Worker's Cron Trigger, their state in a
+    Static Assets, the checks on that Worker's every-minute alarm, their state in a
     Cloudflare D1 database Terraform provisions per environment, its schema
     applied by db-migrate, and CI that applies the database, migrates it and
     deploys the Worker to stage and prod on merge. One provider, one consent.
@@ -37,7 +37,7 @@ spec:
   overview:
     lede: >
       A status page that checks itself: UptimeFlare's monitor and its page in
-      one Worker, the checks on its every-minute Cron Trigger, their history
+      one Worker, the checks on its every-minute alarm, their history
       in D1. Merge, and the database is applied, then migrated, then the
       Worker that binds it is deployed and starts checking.
     architecture:
@@ -46,7 +46,7 @@ spec:
       - layer: Data
         items: [Cloudflare D1 (cloudflare-d1), migrations (db-migrate)]
       - layer: Delivery
-        items: [GitHub Actions, OpenNext, Terraform, Cron Triggers]
+        items: [GitHub Actions, OpenNext, Terraform, Durable Object alarms]
     outcome:
       - Live on stage and prod, in one landing
       - Three public monitors checked every minute until you add your own
