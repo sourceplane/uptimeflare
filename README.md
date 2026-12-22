@@ -12,7 +12,7 @@ uptime bars, twelve hours of latency charts, incident history, scheduled
 maintenances, webhook notifications and a JSON API — running as **one
 Cloudflare Worker**: the status page built by
 [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) into Workers +
-Static Assets, and the checks on a **Cron Trigger** of the same Worker, their
+Static Assets, and the checks on a **Durable Object alarm** of the same Worker, their
 state in a **Cloudflare D1** database provisioned by Terraform through
 [Orun](https://github.com/sourceplane/orun) and its schema applied by
 migrations — and packaged as an **Orun baseline**: one command takes a new
@@ -46,12 +46,13 @@ Or, once the platform's registry lists it, from the Orun console (Baselines →
 and lands the whole product as ONE pull request — intent, CI, tooling, the D1
 root, the migrations, the status page with its checker, and its tests — and
 one convergence, per environment, applies the D1 database, then its
-migrations, then deploys the Worker with its id and its Cron Trigger,
-smoke-tested on a check the trigger recorded; **`02-docs`** records the live
+migrations, then deploys the Worker with its id and its clock,
+smoke-tested on a check the alarm recorded; **`02-docs`** records the live
 deployment from probed facts. **[BOOTSTRAP.md](BOOTSTRAP.md)** is the operator
 guide; [docs/phases/](docs/phases/README.md) has a page per phase. The
-Workers Free plan is enough: the product registers one Cron Trigger per
-Worker.
+Workers Free plan is enough: the product registers no Cron Trigger. The
+checker runs every minute on a Durable Object alarm (`monitor/ticker.ts`),
+so it spends none of the five Cron Triggers a free account allows.
 
 The new repository receives the **product only** — the app, its D1 root, its
 migrations and their runner, its tests, its CI, its tooling, a README of its
@@ -146,10 +147,11 @@ curl "http://127.0.0.1:8808/__scheduled?cron=*+*+*+*+*"  # runs the checker once
 curl http://127.0.0.1:8808/api/data                     # {"up":…,"down":…,"updatedAt":…,"monitors":{…}}
 ```
 
-Deployed, the trigger fires every minute; the state is written when a status
+Deployed, the alarm fires every minute (the first request after a deploy
+starts it); the state is written when a status
 changes and otherwise every three minutes (`kvWriteCooldownMinutes`).
-Workers → the Worker → Triggers shows the one Cron Trigger; its logs show
-each check.
+The Worker's logs show each check; Workers → Durable Objects shows the
+`TickerDO` namespace.
 
 ## A private status page
 
@@ -167,7 +169,7 @@ copy: delete it with `wrangler secret delete STATUS_PAGE_PASSWORD --name
 | Upstream | Here |
 |---|---|
 | A Pages project built by `@cloudflare/next-on-pages` | The same pages on Workers + Static Assets, built by `@opennextjs/cloudflare` (Next 16, pages router); `runtime = 'edge'` gone — OpenNext runs the Node runtime, and the two API routes are Node API routes |
-| A second Worker (`worker/`) with a Cron Trigger | The same Worker: `worker.ts` adds `scheduled`, which runs the checker (`monitor/`), on one every-minute trigger |
+| A second Worker (`worker/`) with a Cron Trigger | The same Worker: `worker.ts` runs the checker (`monitor/`) every minute on `TickerDO`'s alarm, which costs no Cron Trigger; its `scheduled` handler is kept for a paid account that prefers one |
 | `env.UPTIMEFLARE_D1`, read through `process.env` on Pages | `env.DB`, read through `getCloudflareContext()` |
 | The `uptimeflare(key, value)` table, created by `deploy/init_d1.py` | `monitor_state(key, value)`, created by the migration `010_monitor_state` before the Worker deploys |
 | `deploy.tf`: the database, the Worker, its trigger, the Pages project | `infra/terraform/cloudflare-d1` for the database; the Worker, its trigger and its assets in one `wrangler deploy` |

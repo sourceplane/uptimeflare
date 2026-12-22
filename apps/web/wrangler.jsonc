@@ -17,11 +17,18 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
-  // ONE Cron Trigger, every minute, as upstream's checker Worker had. Two per
-  // product (stage, prod) fit Workers Free's five per account.
+  // NO Cron Trigger. Workers Free allows five per ACCOUNT, across every Worker
+  // and environment; one trigger inherited by stage and prod was two of them.
+  // The checker runs every minute on TickerDO's alarm instead
+  // (monitor/ticker.ts, worker.ts). The empty list is explicit so a deploy
+  // removes the trigger an older version registered.
   "triggers": {
-    "crons": ["* * * * *"]
+    "crons": []
   },
+  "durable_objects": {
+    "bindings": [{ "name": "TICKER", "class_name": "TickerDO" }]
+  },
+  "migrations": [{ "tag": "ticker-v1", "new_sqlite_classes": ["TickerDO"] }],
   // The monitor state — the D1 database upstream's checker and status page shared.
   "d1_databases": [
     {

@@ -1,6 +1,6 @@
 # web
 
-UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its Cron Trigger, per environment)
+UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its every-minute alarm, per environment)
 
 A Cloudflare Worker with Static Assets (server rendering plus static files), deployed per environment by its CI lane.
 

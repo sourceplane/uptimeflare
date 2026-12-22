@@ -2,7 +2,7 @@ apiVersion: sourceplane.io/v1
 kind: Component
 metadata:
   name: web
-  description: UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its Cron Trigger, per environment)
+  description: UptimeFlare's status page and checker in one Worker (Next.js on Cloudflare Workers + Static Assets via @opennextjs/cloudflare, the checks on its every-minute alarm, per environment)
 spec:
   type: cloudflare-workers-assets-turbo
   lifecycle: production
@@ -114,9 +114,9 @@ spec:
     workerEntrypoint: worker.ts
     assetsDir: .open-next/assets
 
-    # Per-env worker name: uptimeflare-web-{dev,stage,prod}. The one Cron
-    # Trigger in wrangler.jsonc (every minute) is registered on each deployed
-    # Worker, so stage and prod each check every monitor into their own
+    # Per-env worker name: uptimeflare-web-{dev,stage,prod}. Each deployed
+    # Worker runs the checker every minute on its own TickerDO alarm (no Cron
+    # Trigger), so stage and prod each check every monitor into their own
     # database.
     workerName: uptimeflare-web
     environmentAwareWorkerName: true
@@ -132,7 +132,8 @@ spec:
     # root applies to and which only verifies, renders from the committed
     # fixture. The committed wrangler.jsonc (the fixture render) is what the
     # composition's verify-app-structure step finds before this runs; the
-    # render keeps its `main` (worker.ts) and its one `triggers.crons` entry.
+    # render keeps its `main` (worker.ts), its TICKER binding and its empty
+    # `triggers.crons`.
     # The password never reaches the build (`env -u`): the Worker reads it at
     # request time. Then, when the environment has one, it goes to the Worker
     # as a SECRET (tooling/wire/worker-secrets.mjs: `wrangler secret bulk`,
@@ -141,16 +142,17 @@ spec:
     # pushes nothing.
     buildCommand: node ../../tooling/wire/live.mjs --template wrangler.template.jsonc --out wrangler.jsonc --components cloudflare-d1 --env "${ORUN_ENVIRONMENT}" --fixture wiring.fixture.json --fixture-envs dev && env -u STATUS_PAGE_PASSWORD pnpm exec turbo run build --filter=@app/web && node ../../tooling/wire/worker-secrets.mjs --secret STATUS_PAGE_PASSWORD --worker "uptimeflare-web-${ORUN_ENVIRONMENT}" --config wrangler.jsonc
 
-    # Smoke: the CRON's effect is readable. Every minute the trigger checks
+    # Smoke: the clock's effect is readable. The smoke's first request starts
+    # TickerDO's alarm; every minute after, it checks
     # every monitor through the scheduled handler, which writes the state —
     # its `lastUpdate`, in seconds — to the D1 database; /api/data, answered
     # only by the Worker reading that database, must carry an `updatedAt` no
     # older than ten minutes (the state is written at least every three). A
-    # page that merely renders proves neither the trigger nor the binding, and
+    # page that merely renders proves neither the alarm nor the binding, and
     # the page's name is the owner's to change. When the environment has a
     # STATUS_PAGE_PASSWORD the request carries it. The composition retries
     # this with backoff (~4.5 min), usually long enough for a first deploy's
-    # new trigger to fire (a rerun of the failed lane covers the rest). Read
+    # new alarm to fire (a rerun of the failed lane covers the rest). Read
     # only; the response is buffered before it is parsed.
     smokeCommand: "body=$(curl -sf ${STATUS_PAGE_PASSWORD:+-u \"${STATUS_PAGE_PASSWORD}\"} \"${DEPLOYED_URL}/api/data\") && at=$(printf '%s' \"${body}\" | grep -Eo '\"updatedAt\":[0-9]+' | grep -Eo '[0-9]+$') && [ $(( $(date +%s) - at )) -lt 600 ]"
   labels:
